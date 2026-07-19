@@ -6,7 +6,7 @@
 
 static const uint8_t POT_LT_PIN = 0;
 static const uint8_t POT_LB_PIN = 1;
-static const uint8_t POT_RT_PIN = 2;
+static const uint8_t POT_RT_PIN = 5;
 static const uint8_t POT_RB_PIN = 3;
 
 static const uint16_t DNS_PORT = 53;
@@ -89,15 +89,19 @@ static const char INDEX_HTML[] PROGMEM = R"====ESPHTML====(
 
     * { box-sizing: border-box; }
 
-    html, body { height: 100%; }
+    html, body {
+      margin: 0;
+      padding: 0;
+      min-height: 100vh;
+      min-height: 100dvh;
+    }
 
     body {
-      margin: 0;
-      overflow: hidden;
       background:
         radial-gradient(circle at 16% 0%, rgba(8,167,216,.12), transparent 28%),
         var(--bg);
       color: var(--ink);
+      overflow-x: hidden;
     }
 
     button, input, select {
@@ -109,25 +113,27 @@ static const char INDEX_HTML[] PROGMEM = R"====ESPHTML====(
     }
 
     .app {
-      height: 100svh;
+      min-height: 100vh;
+      min-height: 100dvh;
       padding: 12px;
-      display: grid;
-      grid-template-rows: auto 1fr;
+      display: flex;
+      flex-direction: column;
       gap: 12px;
       max-width: 1560px;
       margin: 0 auto;
     }
 
     .topbar {
-      min-height: 68px;
-      display: grid;
-      grid-template-columns: minmax(210px, 300px) 1fr auto;
+      min-height: 60px;
+      display: flex;
       align-items: center;
+      justify-content: space-between;
       gap: 12px;
-      padding: 10px 12px;
+      padding: 10px 14px;
       border: 1px solid var(--line);
       border-radius: var(--radius);
-      background: rgba(255,255,255,.92);
+      background: rgba(255,255,255,.94);
+      backdrop-filter: blur(8px);
       box-shadow: var(--shadow);
     }
 
@@ -143,14 +149,14 @@ static const char INDEX_HTML[] PROGMEM = R"====ESPHTML====(
     }
 
     .mark {
-      width: 42px;
-      height: 42px;
+      width: 40px;
+      height: 40px;
       border-radius: var(--radius);
       display: grid;
       place-items: center;
       background: #102033;
       color: white;
-      flex: 0 0 auto;
+      flex-shrink: 0;
     }
 
     .brand-title {
@@ -161,8 +167,8 @@ static const char INDEX_HTML[] PROGMEM = R"====ESPHTML====(
 
     h1 {
       font-size: 18px;
-      line-height: 1.05;
-      letter-spacing: 0;
+      line-height: 1.1;
+      letter-spacing: -0.01em;
       white-space: nowrap;
       overflow: hidden;
       text-overflow: ellipsis;
@@ -175,33 +181,42 @@ static const char INDEX_HTML[] PROGMEM = R"====ESPHTML====(
     }
 
     .tabs {
-      display: grid;
-      grid-template-columns: repeat(4, minmax(118px, 1fr));
-      gap: 7px;
-      min-width: 0;
-    }
-
-    .tab {
-      height: 42px;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      padding: 4px;
       border: 1px solid var(--line);
       border-radius: var(--radius);
       background: var(--panel-soft);
+    }
+
+    .tab {
+      height: 38px;
+      padding: 0 16px;
+      border: none;
+      border-radius: calc(var(--radius) - 2px);
+      background: transparent;
       color: var(--muted);
       font-weight: 700;
+      font-size: 13px;
       cursor: pointer;
-      transition: background .18s ease, color .18s ease, border-color .18s ease, transform .18s ease;
+      transition: all .18s ease;
+      white-space: nowrap;
     }
 
     .tab:hover {
-      border-color: #a9c1d9;
-      transform: translateY(-1px);
+      color: var(--ink);
+      background: rgba(0, 0, 0, .04);
+    }
+
+    body.dark .tab:hover {
+      background: rgba(255, 255, 255, .06);
     }
 
     .tab.active {
       color: white;
-      border-color: var(--navy);
       background: #172a46;
-      box-shadow: 0 10px 24px rgba(23,42,70,.18);
+      box-shadow: 0 4px 12px rgba(23,42,70,.2);
     }
 
     body.dark .tab.active {
@@ -1389,7 +1404,7 @@ static const char INDEX_HTML[] PROGMEM = R"====ESPHTML====(
       }
 
       .actions .btn span {
-        display: none;
+        display: inline;
       }
 
       .overview {
@@ -1682,7 +1697,7 @@ static const char INDEX_HTML[] PROGMEM = R"====ESPHTML====(
       }
 
       .actions .btn span {
-        display: none;
+        display: inline;
       }
 
       .knee-stage {
@@ -2121,6 +2136,7 @@ static const char INDEX_HTML[] PROGMEM = R"====ESPHTML====(
       values: { LT: 82, LB: 70, RT: 76, RB: 72 },
       target: { LT: 82, LB: 70, RT: 76, RB: 72 },
       offsets: { LT: 0, LB: 0, RT: 0, RB: 0 },
+      tare: { LT: 0, LB: 0, RT: 0, RB: 0 },
       history: [],
       logs: [],
       sampleRate: 20,
@@ -2208,15 +2224,23 @@ static const char INDEX_HTML[] PROGMEM = R"====ESPHTML====(
     });
 
     $("zeroBtn").addEventListener("click", () => {
-      channels.forEach((ch) => setOffset(ch, Math.round(-state.values[ch] * .08)));
+      channels.forEach((ch) => {
+        state.tare[ch] = (latestSensors ? latestSensors[ch] : state.target[ch]) || 0;
+        state.values[ch] = 0;
+        state.target[ch] = 0;
+        setOffset(ch, 0);
+      });
       addLog("Zero calibration");
-      notify("Zero calibration applied");
+      notify("Zeroed: All channels set to 0 N & dot centered");
     });
 
     $("resetCalBtn").addEventListener("click", () => {
-      channels.forEach((ch) => setOffset(ch, 0));
+      channels.forEach((ch) => {
+        state.tare[ch] = 0;
+        setOffset(ch, 0);
+      });
       addLog("Calibration reset");
-      notify("Calibration offsets reset");
+      notify("Calibration reset");
     });
 
     $("selfTestBtn").addEventListener("click", () => {
@@ -2285,30 +2309,56 @@ static const char INDEX_HTML[] PROGMEM = R"====ESPHTML====(
 
     function randomizeTargets() {
       const max = Number($("maxLoad").value) || 320;
-      channels.forEach((ch, index) => {
-        const base = [84, 70, 78, 74][index];
-        const wave = Math.sin(Date.now() / (850 + index * 165)) * 16;
-        const noise = (Math.random() - .5) * 24;
-        const spike = Date.now() < state.spikeUntil ? 45 + index * 9 : 0;
-        state.target[ch] = clamp(base + wave + noise + spike + state.offsets[ch], 4, max);
-      });
+      if (latestSensors) {
+        channels.forEach((ch) => {
+          const raw = latestSensors[ch] || 0;
+          const tared = Math.max(0, raw - (state.tare[ch] || 0));
+          state.target[ch] = clamp(tared + state.offsets[ch], 0, max);
+        });
+      } else {
+        channels.forEach((ch, index) => {
+          if (state.tare[ch]) {
+            state.target[ch] = clamp(state.offsets[ch], 0, max);
+          } else {
+            const base = [84, 70, 78, 74][index];
+            const wave = Math.sin(Date.now() / (850 + index * 165)) * 16;
+            const spike = Date.now() < state.spikeUntil ? 45 + index * 9 : 0;
+            state.target[ch] = clamp(base + wave + spike + state.offsets[ch], 0, max);
+          }
+        });
+      }
     }
 
     function summarize() {
       const v = state.values;
-      const medial = v.LT + v.LB;
-      const lateral = v.RT + v.RB;
-      const anterior = v.LT + v.RT;
-      const posterior = v.LB + v.RB;
+      const lt = Math.max(0, v.LT);
+      const lb = Math.max(0, v.LB);
+      const rt = Math.max(0, v.RT);
+      const rb = Math.max(0, v.RB);
+      const medial = lt + lb;
+      const lateral = rt + rb;
+      const anterior = lt + rt;
+      const posterior = lb + rb;
       const total = medial + lateral;
-      const x = total ? (lateral - medial) / total : 0;
-      const y = total ? (posterior - anterior) / total : 0;
+
+      // 2D Center of Pressure (CoP) from 4 sensor locations:
+      // LT = (29%, 33%), LB = (26%, 60%), RT = (71%, 33%), RB = (74%, 60%)
+      // Default center when total force <= 2 N (0,0,0,0 or tared): (50%, 46.5%)
+      let dotX = 50;
+      let dotY = 46.5;
+
+      if (total > 2) {
+        dotX = (lt * 29 + lb * 26 + rt * 71 + rb * 74) / total;
+        dotY = (lt * 33 + lb * 60 + rt * 33 + rb * 60) / total;
+      }
+
+      const xRatio = total > 2 ? (lateral - medial) / total : 0;
       return {
         total, medial, lateral, anterior, posterior,
-        rotation: clamp(x * 28, -28, 28),
-        dotX: 50 + x * 26,
-        dotY: 50 + y * 24,
-        imbalance: Math.abs(x) * 100
+        rotation: clamp(xRatio * 28, -28, 28),
+        dotX: clamp(dotX, 26, 74),
+        dotY: clamp(dotY, 33, 60),
+        imbalance: total > 2 ? Math.abs(xRatio) * 100 : 0
       };
     }
 
@@ -2319,8 +2369,11 @@ static const char INDEX_HTML[] PROGMEM = R"====ESPHTML====(
         $("v" + ch).textContent = value;
         $("b" + ch).style.width = `${clamp(value / max * 100, 0, 100)}%`;
         const pin = $("pin" + ch);
-        pin.querySelector(".pin-value").textContent = value;
-        pin.style.setProperty("--scale", clamp(value / max, .26, 1.14).toFixed(2));
+        if (pin) {
+          const pinVal = pin.querySelector(".pin-value");
+          if (pinVal) pinVal.textContent = value;
+          pin.style.setProperty("--scale", clamp(value / max, .26, 1.14).toFixed(2));
+        }
         const legend = $("legend" + ch);
         if (legend) legend.textContent = `${value} N`;
       });
@@ -2334,8 +2387,12 @@ static const char INDEX_HTML[] PROGMEM = R"====ESPHTML====(
       $("balanceText").textContent = `${Math.round(s.imbalance)}%`;
       $("qualityText").textContent = $("alertToggle").checked && s.imbalance > 20 ? "Alert" : "Stable";
       $("qualityText").style.color = $("alertToggle").checked && s.imbalance > 20 ? "var(--red)" : "var(--teal)";
-      $("balanceDot").style.left = `${clamp(s.dotX, 22, 78)}%`;
-      $("balanceDot").style.top = `${clamp(s.dotY, 24, 74)}%`;
+
+      const balanceDot = $("balanceDot");
+      if (balanceDot) {
+        balanceDot.style.left = `${s.dotX}%`;
+        balanceDot.style.top = `${s.dotY}%`;
+      }
     }
 
     function resizeCanvas() {

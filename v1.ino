@@ -1885,8 +1885,8 @@ static const char INDEX_HTML[] PROGMEM = R"====ESPHTML====(
               <p class="subtle">Anterior/posterior and medial/lateral balance</p>
             </div>
             <div class="actions">
-              <button class="btn primary" id="runBtn" data-testid="run-btn">â¸ <span>Pause</span></button>
-              <button class="btn warn" id="spikeBtn" data-testid="spike-btn">âš¡ <span>Spike</span></button>
+              <button class="btn primary" id="runBtn" data-testid="run-btn">&#9208; <span>Pause</span></button>
+              <button class="btn warn" id="spikeBtn" data-testid="spike-btn">&#9889; <span>Spike</span></button>
             </div>
           </div>
           <div class="knee-stage">
@@ -1935,7 +1935,7 @@ static const char INDEX_HTML[] PROGMEM = R"====ESPHTML====(
               <h2>Live Readout</h2>
               <p class="subtle"><span id="sampleRateText">20 Hz</span> / Newton</p>
             </div>
-            <button class="btn good" id="markQuickBtn" data-testid="mark-quick-btn">ï¼‹ <span>Mark</span></button>
+            <button class="btn good" id="markQuickBtn" data-testid="mark-quick-btn">+ <span>Mark</span></button>
           </div>
           <div class="side-stack">
             <div class="summary-grid">
@@ -1972,8 +1972,8 @@ static const char INDEX_HTML[] PROGMEM = R"====ESPHTML====(
               <p class="subtle">Last 60 samples</p>
             </div>
             <div class="actions">
-              <button class="btn primary" id="freezeChartBtn" data-testid="freeze-chart-btn">â¸ <span>Freeze</span></button>
-              <button class="btn" id="clearChartBtn" data-testid="clear-chart-btn">â†º <span>Clear</span></button>
+              <button class="btn primary" id="freezeChartBtn" data-testid="freeze-chart-btn">&#9208; <span>Freeze</span></button>
+              <button class="btn" id="clearChartBtn" data-testid="clear-chart-btn">&#8634; <span>Clear</span></button>
             </div>
           </div>
           <div class="chart-body">
@@ -1999,9 +1999,9 @@ static const char INDEX_HTML[] PROGMEM = R"====ESPHTML====(
             <p class="subtle"><span id="logCount">0</span> records stored in this session</p>
           </div>
           <div class="actions">
-            <button class="btn good" id="markBtn" data-testid="mark-btn">ï¼‹ <span>Mark Event</span></button>
-            <button class="btn" id="exportBtn" data-testid="export-btn">â‡© <span>Export CSV</span></button>
-            <button class="btn danger" id="clearLogBtn" data-testid="clear-log-btn">Ã— <span>Clear</span></button>
+            <button class="btn good" id="markBtn" data-testid="mark-btn">+ <span>Mark Event</span></button>
+            <button class="btn" id="exportBtn" data-testid="export-btn">&#8675; <span>Export CSV</span></button>
+            <button class="btn danger" id="clearLogBtn" data-testid="clear-log-btn">&times; <span>Clear</span></button>
           </div>
         </div>
         <div class="log-tools">
@@ -2047,8 +2047,8 @@ static const char INDEX_HTML[] PROGMEM = R"====ESPHTML====(
               <p class="subtle">Offset trim per strain gauge</p>
             </div>
             <div class="actions">
-              <button class="btn good" id="zeroBtn" data-testid="zero-btn">â—Ž <span>Zero</span></button>
-              <button class="btn" id="resetCalBtn" data-testid="reset-cal-btn">â†º <span>Reset</span></button>
+              <button class="btn good" id="zeroBtn" data-testid="zero-btn">&#9678; <span>Zero</span></button>
+              <button class="btn" id="resetCalBtn" data-testid="reset-cal-btn">&#8634; <span>Reset</span></button>
             </div>
           </div>
           <div class="calib-list">
@@ -2065,7 +2065,7 @@ static const char INDEX_HTML[] PROGMEM = R"====ESPHTML====(
               <h2>Device Setup</h2>
               <p class="subtle">Simulation controls and alerts</p>
             </div>
-            <button class="btn primary" id="selfTestBtn" data-testid="self-test-btn">âœ“ <span>Self Test</span></button>
+            <button class="btn primary" id="selfTestBtn" data-testid="self-test-btn">&#10003; <span>Self Test</span></button>
           </div>
           <div>
             <div class="setup-grid">
@@ -2184,7 +2184,7 @@ static const char INDEX_HTML[] PROGMEM = R"====ESPHTML====(
 
     $("runBtn").addEventListener("click", () => {
       state.running = !state.running;
-      $("runBtn").innerHTML = state.running ? "â¸ <span>Pause</span>" : "â–¶ <span>Run</span>";
+      $("runBtn").innerHTML = state.running ? "&#9208; <span>Pause</span>" : "&#9654; <span>Run</span>";
       $("liveStatus").classList.toggle("paused", !state.running);
       $("connectionText").textContent = state.running ? "Running simulation" : "Simulation paused";
       notify(state.running ? "Simulation resumed" : "Simulation paused");
@@ -2508,7 +2508,7 @@ static const char INDEX_HTML[] PROGMEM = R"====ESPHTML====(
 
     $("freezeChartBtn").addEventListener("click", () => {
       state.chartFrozen = !state.chartFrozen;
-      $("freezeChartBtn").innerHTML = state.chartFrozen ? "â–¶ <span>Live</span>" : "â¸ <span>Freeze</span>";
+      $("freezeChartBtn").innerHTML = state.chartFrozen ? "&#9654; <span>Live</span>" : "&#9208; <span>Freeze</span>";
       notify(state.chartFrozen ? "Chart frozen" : "Chart resumed");
     });
 

@@ -542,7 +542,7 @@ static const char INDEX_HTML[] PROGMEM = R"====ESPHTML====(
       background: #e60023;
       box-shadow: 0 0 0 8px rgba(230,0,35,.14), 0 0 24px rgba(230,0,35,.38);
       transform: translate(-50%, -50%);
-      transition: left .28s ease, top .28s ease;
+      transition: left 0.12s ease-out, top 0.12s ease-out;
     }
 
     .axis-label {
@@ -2311,8 +2311,8 @@ static const char INDEX_HTML[] PROGMEM = R"====ESPHTML====(
       const max = Number($("maxLoad").value) || 320;
       if (latestSensors) {
         channels.forEach((ch) => {
-          const raw = latestSensors[ch] || 0;
-          const tared = Math.max(0, raw - (state.tare[ch] || 0));
+          const rawVal = latestSensors[ch] !== undefined ? latestSensors[ch] : (latestSensors.raw ? latestSensors.raw[ch] : 0);
+          const tared = Math.max(0, rawVal - (state.tare[ch] || 0));
           state.target[ch] = clamp(tared + state.offsets[ch], 0, max);
         });
       } else {
@@ -2523,52 +2523,34 @@ static const char INDEX_HTML[] PROGMEM = R"====ESPHTML====(
     startLoop();
     tick();
     addLog("Session start", true);
+    async function fetchEspSensors() {
+      try {
+        const res = await fetch('/api/sensors', { cache: 'no-store' });
+        if (!res.ok) return;
+        const d = await res.json();
+        latestSensors = { LT: d.LT, LB: d.LB, RT: d.RT, RB: d.RB, raw: d.raw };
+        const status = $("connectionText");
+        if (status) status.textContent = 'ESP32 Live';
+      } catch (e) {
+        const status = $("connectionText");
+        if (status) status.textContent = 'Sensor offline';
+      }
+    }
+    setInterval(fetchEspSensors, 100);
+    fetchEspSensors();
+
+    const setupTab = document.querySelector('[data-page="setup"]');
+    if (setupTab) {
+      setupTab.textContent = 'Admin';
+      setupTab.addEventListener('click', (event) => {
+        event.preventDefault();
+        event.stopImmediatePropagation();
+        location.href = '/admin';
+      }, true);
+    }
   </script>
-<script>
-(function(){
-  let latestSensors = null;
-  async function fetchEspSensors(){
-    try{
-      const res = await fetch('/api/sensors', {cache:'no-store'});
-      if(!res.ok) return;
-      const d = await res.json();
-      latestSensors = {LT:d.LT, LB:d.LB, RT:d.RT, RB:d.RB};
-      const status = document.getElementById('connectionText');
-      if(status) status.textContent = 'ESP32 Live';
-    }catch(e){
-      const status = document.getElementById('connectionText');
-      if(status) status.textContent = 'Sensor offline';
-    }
-  }
-  setInterval(fetchEspSensors, 200);
-  fetchEspSensors();
-  const oldRandomizeTargets = window.randomizeTargets;
-  window.randomizeTargets = function(){
-    if(!latestSensors){
-      if(typeof oldRandomizeTargets === 'function') oldRandomizeTargets();
-      return;
-    }
-    const maxInput = document.getElementById('maxLoad');
-    const max = Number(maxInput ? maxInput.value : 320) || 320;
-    ['LT','LB','RT','RB'].forEach((ch)=>{
-      const offset = (typeof state !== 'undefined' && state.offsets) ? state.offsets[ch] : 0;
-      state.target[ch] = clamp(latestSensors[ch] + offset, 0, max);
-    });
-  };
-  const setupTab = document.querySelector('[data-page="setup"]');
-  if(setupTab){
-    setupTab.textContent = 'Admin';
-    setupTab.addEventListener('click', (event)=>{
-      event.preventDefault();
-      event.stopImmediatePropagation();
-      location.href = '/admin';
-    }, true);
-  }
-})();
-</script>
 </body>
 </html>
-
 )====ESPHTML====";
 
 String htmlEscape(const String &s) {

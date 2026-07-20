@@ -6,8 +6,8 @@
 
 static const uint8_t POT_LT_PIN = 0;
 static const uint8_t POT_LB_PIN = 1;
-static const uint8_t POT_RT_PIN = 5;
-static const uint8_t POT_RB_PIN = 3;
+static const uint8_t POT_RT_PIN = 3;
+static const uint8_t POT_RB_PIN = 4;
 
 static const uint16_t DNS_PORT = 53;
 static const uint16_t HTTP_PORT = 80;
@@ -2133,8 +2133,8 @@ static const char INDEX_HTML[] PROGMEM = R"====ESPHTML====(
     const state = {
       running: true,
       chartFrozen: false,
-      values: { LT: 82, LB: 70, RT: 76, RB: 72 },
-      target: { LT: 82, LB: 70, RT: 76, RB: 72 },
+      values: { LT: 0, LB: 0, RT: 0, RB: 0 },
+      target: { LT: 0, LB: 0, RT: 0, RB: 0 },
       offsets: { LT: 0, LB: 0, RT: 0, RB: 0 },
       tare: { LT: 0, LB: 0, RT: 0, RB: 0 },
       history: [],
@@ -2343,9 +2343,9 @@ static const char INDEX_HTML[] PROGMEM = R"====ESPHTML====(
 
       // 2D Center of Pressure (CoP) from 4 sensor locations:
       // LT = (29%, 33%), LB = (26%, 60%), RT = (71%, 33%), RB = (74%, 60%)
-      // Default center when total force <= 2 N (0,0,0,0 or tared): (50%, 46.5%)
+      // Default center when total force <= 2 N (0,0,0,0 or tared): (50%, 50%)
       let dotX = 50;
-      let dotY = 46.5;
+      let dotY = 50;
 
       if (total > 2) {
         dotX = (lt * 29 + lb * 26 + rt * 71 + rb * 74) / total;
